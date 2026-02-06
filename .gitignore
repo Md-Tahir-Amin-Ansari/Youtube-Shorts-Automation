@@ -1,0 +1,23 @@
+# Ignore all jpg files
+*.jpg
+
+# Ignore all png files
+*.png
+
+# Ignore all gif files
+*.gif
+
+# Ignore all mp4 files
+*.mp4
+
+# Ignore media assets directory
+/media_assets/
+
+# Ignore poc output directories
+/poc/output/
+/poc/stress_test_output/
+
+# Ignore log files
+*.log
+poc/debug_log.txt
+poc/stress_test_log.txt
