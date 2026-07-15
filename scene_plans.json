@@ -1,0 +1,313 @@
+{
+  "metadata": {
+    "title": "Delhi Iron Pillar Mystery",
+    "duration_target": 28,
+    "language": "hindi",
+    "format": "short",
+    "bgm_mood": ["Epic", "Focus", "Calm", "Mysterious", "Tense"],
+    "bgm_volume": 0.14,
+    "youtube_title": "1600 Saal Se Bina Jang Wala Loha! 🏛️⛓️ | #shorts #india #science #history",
+    "youtube_description": "The Iron Pillar of Delhi has stood for 1600 years without rusting. Modern science finally has an answer.\n\nFurther Study Resources:\n1. IIT Kanpur Research: The rustless wonder - https://www.iitk.ac.in/infocell/Archive/dirjuly3.htm\n2. Archeology Survey of India: Iron Pillar Qutub Complex - https://asi.nic.in/iron-pillar/\n3. Scientific American: Metallurgy of Ancient India - https://www.scientificamerican.com/article/ancient-indians-iron-pillar/\n\n#shorts #india #delhi #history #science #metallurgy #facts"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "narration": "दिल्ली के कुतुब मीनार में एक ऐसा खंभा है जिसमें 1600 साल से आज तक जंग यानी rust नहीं लगा!",
+      "tts_style": "Promo",
+      "media": {
+        "query": "cinematic low angle shot of the iron pillar of delhi in qutub complex, bright sunlight, blue sky, cinematic",
+        "type": "image",
+        "fallback_queries": ["iron pillar delhi qutub minar", "ancient indian monument"]
+      },
+      "emphasis_text": {
+        "text": "1600 SAAL SE BINA JANG!",
+        "preset": "colourful"
+      }
+    },
+    {
+      "id": 2,
+      "narration": "दुनिया भर के Scientists हैरान थे कि बारिश और धूप के बावजूद ये लोहा सुरक्षित कैसे है?",
+      "tts_style": "Conversational",
+      "media": {
+        "query": "close up of iron pillar surface with detailed texture, no rust visible, photorealistic",
+        "type": "image",
+        "fallback_queries": ["iron texture close up", "iron pillar surface"]
+      }
+    },
+    {
+      "id": 3,
+      "narration": "Research से पता चला कि प्राचीन भारतीय वैज्ञानिकों ने लोहे में 'फ़ॉस्फ़ोरस' का इस्तेमाल किया था, जिससे उस पर एक सुरक्षा कवच बन गया।",
+      "tts_style": "Inspirational",
+      "media": {
+        "query": "molecular structure of iron with phosphorus layer, clean scientific animation style, blue and white theme",
+        "type": "image",
+        "fallback_queries": ["molecular structure iron", "protective layer science"]
+      },
+      "emphasis_text": {
+        "text": "ANCIENT METALLURGY!",
+        "preset": "minimal"
+      }
+    },
+    {
+      "id": 4,
+      "narration": "आज की तकनीक से भी ऐसा लोहा बनाना मुश्किल है! भारत की इस महान legacy के लिए एक like तो बनता है।",
+      "tts_style": "Promo",
+      "media": {
+        "query": "indian flag waving proudly in front of an ancient monument, golden hour lighting, cinematic",
+        "type": "image",
+        "fallback_queries": ["indian flag monument", "india pride"]
+      }
+    }
+  ]
+}
+{
+  "metadata": {
+    "title": "Zombie Cockroach",
+    "duration_target": 26,
+    "language": "hindi",
+    "format": "short",
+    "bgm_mood": ["Tense", "Scary", "Energetic", "Dark", "Angry"],
+    "bgm_volume": 0.14,
+    "caption_highlight": "#00FF66",
+    "youtube_title": "Cockroach Bana ZOMBIE! 🧟🪳 | #shorts #nature #science",
+    "youtube_description": "Emerald Jewel Wasp kaise cockroach ke brain ko hijack karke use apna 'zombie slave' bana leti hai! \n\n🔗 Further Reading:\n→ Jewel Wasp: https://en.wikipedia.org/wiki/Emerald_cockroach_wasp\n\n#shorts #nature #insects #zombie #discovery #facts"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "narration": "नीचर का सबसे डरावना ज़ोंबी! ये ततैया कॉकरोच के दिमाग़ को hijack करके उसे अपना गुलाम बना लेती है।",
+      "tts_style": "Promo",
+      "media": {
+        "query": "cinematic macro photography of Emerald Jewel Wasp stinging a cockroach's head, high detail, scary nature photography, sharp focus",
+        "type": "image",
+        "fallback_queries": ["wasp sting cockroach macro", "emerald jewel wasp hunting"]
+      },
+      "emphasis_text": {
+        "text": "ZOMBIE COCKROACH",
+        "preset": "colourful"
+      },
+      "effects": {
+        "ken_burns": "zoom_in"
+      }
+    },
+    {
+      "id": 2,
+      "narration": "ये 'Jewel Wasp' कॉकरोच के दिमाग़ के उस हिस्से पर डंक मारती है जो उसके पैरों को कंट्रोल करता है।",
+      "tts_style": "Conversational",
+      "media": {
+        "query": "macro view of wasp needle injecting venom into cockroach brain, scientific visualization, cinematic lighting",
+        "type": "image",
+        "fallback_queries": ["wasp venom injection macro", "insect brain control science"]
+      },
+      "emphasis_text": {
+        "text": "BRAIN HIJACKED",
+        "preset": "minimal"
+      },
+      "effects": {
+        "ken_burns": "pan_right"
+      }
+    },
+    {
+      "id": 3,
+      "narration": "अब कॉकरोच एक मरे हुए 'घोड़े' की तरह ततैया के पीछे-पीछे चलता है, जहाँ उसे जिंदा खा लिया जाता है।",
+      "tts_style": "Inspirational",
+      "media": {
+        "query": "wasp leading a zombie cockroach by its antenna into a dark hole, macro nature shot, cinematic and eerie",
+        "type": "image",
+        "fallback_queries": ["wasp leading cockroach antenna", "creepy nature scene insect"]
+      },
+      "effects": {
+        "ken_burns": "zoom_out"
+      }
+    },
+    {
+      "id": 4,
+      "narration": "शुक्र मनाओ कि ये इंसानों के साथ ऐसा नहीं करती! ऐसी और Fact के लिए follow करो।",
+      "tts_style": "Promo",
+      "media": {
+        "query": "cinematic close up of the beautiful jewel wasp glowing in green and blue colors, sunlight through leaves, high detail",
+        "type": "image",
+        "fallback_queries": ["emerald jewel wasp macro sunset", "beautiful but deadly insect"]
+      },
+      "effects": {
+        "ken_burns": "zoom_in"
+      }
+    }
+  ]
+}
+{
+  "metadata": {
+    "title": "NavIC Atomic Clock Failure",
+    "duration_target": 45,
+    "language": "hindi",
+    "format": "short",
+    "bgm_mood": ["Epic", "Tense", "Dark", "Mysterious", "Focus"],
+    "bgm_volume": 0.13,
+    "caption_highlight": "#FF9933",
+    "youtube_title": "India Ka Apna GPS 13 March Ko Band Kyun Hua? 🛰️ | #shorts #isro #navic #india",
+    "youtube_description": "13 March 2026 ko India ka apna GPS — NavIC — practically band ho gaya. Wajah? Ek choti si clock. Atomic clock kya hoti hai, kyun zaroori hai, aur ISRO ab kya kar raha hai — sab kuch yahan!\n\n 🔗 Further Reading:\n→ NavIC Operation Status: https://en.wikipedia.org/wiki/Indian_Regional_Navigation_Satellite_System\n\n #shorts #isro #satellite #indiantech #space #facts #mystery #science#shorts #isro #navic #india #space #science #facts #hindi"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "narration": "दोस्तों, 13 March 2026 को India का अपना GPS — NavIC — practically बंद हो गया। और इसकी वजह थी एक छोटी सी clock!",
+      "tts_style": "Promo",
+      "media": {
+        "query": "dramatic view of Indian NavIC satellite in orbit above Indian subcontinent, glowing navigation signal lines suddenly going dark, cinematic space scene",
+        "type": "image",
+        "fallback_queries": ["India navigation satellite orbit", "ISRO NavIC satellite space"]
+      },
+      "emphasis_text": {
+        "text": "13 MARCH: NAVIC BAND!",
+        "preset": "colourful"
+      },
+      "effects": {
+        "ken_burns": "zoom_in",
+        "transition": "crossfade"
+      }
+    },
+    {
+      "id": 2,
+      "narration": "NavIC के एक satellite — IRNSS-1F — की on-board clock बंद हो गई। अब सिर्फ 3 satellites काम कर रहे हैं, जबकि GPS काम करने के लिए कम से कम 4 चाहिए!",
+      "tts_style": "Conversational",
+      "media": {
+        "query": "satellite constellation diagram above India with one satellite going dark red warning, three remaining green dots, minimal technical map, cinematic",
+        "type": "image",
+        "fallback_queries": ["satellite network failure map", "GPS constellation warning visualization"]
+      },
+      "emphasis_text": {
+        "text": "3 left, needs 4!",
+        "preset": "minimal"
+      },
+      "effects": {
+        "ken_burns": "zoom_out",
+        "transition": "crossfade"
+      }
+    },
+    {
+      "id": 3,
+      "narration": "Atomic Clock वो घड़ी है जो atoms की vibration से time measure करती है — इतनी exact कि एक second के एक अरबवें हिस्से की गलती भी location को कई meters off कर देती है!",
+      "tts_style": "Conversational",
+      "media": {
+        "query": "glowing atomic clock rubidium atoms vibrating at precise frequency, scientific cinematic visualization, deep dark background, photorealistic",
+        "type": "image",
+        "fallback_queries": ["atomic clock scientific visualization", "precision timekeeping rubidium atoms"]
+      },
+      "effects": {
+        "ken_burns": "pan_right",
+        "transition": "crossfade"
+      }
+    },
+    {
+      "id": 4,
+      "narration": "यही clock पहले Switzerland से import होती थी — और बार-बार fail होती रही। Kargil war के बाद India ने अपना GPS बनाया, लेकिन foreign clock पर depend रहे!",
+      "tts_style": "Conversational",
+      "media": {
+        "query": "dramatic Kargil war mountain terrain India Pakistan border, Indian army soldiers in high altitude, cinematic moody golden light historical",
+        "type": "image",
+        "fallback_queries": ["Kargil war India army mountains", "Indian soldiers high altitude border"]
+      },
+      "emphasis_text": {
+        "text": "SWISS CLOCK, INDIAN GPS?",
+        "preset": "minimal"
+      },
+      "effects": {
+        "ken_burns": "zoom_in",
+        "transition": "crossfade"
+      }
+    },
+    {
+      "id": 5,
+      "narration": "अब ISRO ने खुद अपनी Atomic Clock बना ली है — और नए satellites जल्द launch होंगे। तुम्हें क्या लगता है — क्या India इस बार succeed करेगा? Comment करो!",
+      "tts_style": "Promo",
+      "media": {
+        "query": "ISRO scientists proudly assembling next generation NVS navigation satellite in clean room, Indian space technology, cinematic dramatic lighting, achievement",
+        "type": "image",
+        "fallback_queries": ["ISRO satellite assembly clean room", "Indian space research scientists"]
+      },
+      "effects": {
+        "ken_burns": "zoom_in",
+        "transition": "crossfade"
+      }
+    }
+  ]
+}
+{
+  "metadata": {
+    "title": "India Ek Baar Island Tha",
+    "duration_target": 25,
+    "language": "hindi",
+    "format": "short",
+    "bgm_mood": ["Epic", "Mysterious", "Dark", "Dreamy", "Focus"],
+    "bgm_volume": 0.13,
+    "caption_highlight": "#FFD700",
+    "youtube_title": "India Pehle Ek Island Tha! 🏝️ | #shorts #india #science #facts",
+    "youtube_description": "13 crore saal pehle India apna ek alag island tha! Gondwana supercontinent se toot kar alag hua, drift kiya, aur Asia se takra ke Himalayas bane!\n\n🔗 Aur jaanna chahte ho?\n→ Indian Plate: https://en.wikipedia.org/wiki/Indian_Plate\n→ Gondwana: https://en.wikipedia.org/wiki/Gondwana\n→ Himalayan Formation: https://en.wikipedia.org/wiki/Geology_of_the_Himalaya\n\n#shorts #india #geology #science #facts #hindi #amazingfacts"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "narration": "दोस्तों, आज से 13 करोड़ साल पहले India एक island था — बिल्कुल अकेला, ocean के बीच में!",
+      "tts_style": "Promo",
+      "media": {
+        "query": "ancient India as isolated island landmass surrounded by prehistoric ocean, tectonic plate map 130 million years ago, cinematic geological illustration",
+        "type": "image",
+        "fallback_queries": ["Indian plate ancient island tectonic", "Gondwana breakup India island"]
+      },
+      "emphasis_text": {
+        "text": "INDIA: EK ISLAND! 🏝️",
+        "preset": "colourful"
+      },
+      "effects": {
+        "ken_burns": "zoom_in",
+        "transition": "crossfade"
+      }
+    },
+    {
+      "id": 2,
+      "narration": "यह एक बड़े supercontinent से टूट कर अलग हो गया और slowly north की तरफ drift करने लगा!",
+      "tts_style": "Promo",
+      "media": {
+        "query": "Gondwana supercontinent breaking apart animation frame, India drifting northward through ancient Tethys ocean, tectonic plate movement map illustration",
+        "type": "image",
+        "fallback_queries": ["Gondwana breakup map", "tectonic plates India drifting"]
+      },
+      "effects": {
+        "ken_burns": "pan_right",
+        "transition": "crossfade"
+      }
+    },
+    {
+      "id": 3,
+      "narration": "करोड़ों साल बाद India ने Asia से टक्कर मारी — और उस crash से बन गए Himalayas!",
+      "tts_style": "Promo",
+      "media": {
+        "query": "dramatic collision of Indian tectonic plate with Asian plate forming Himalaya mountains, geological cross-section illustration, cinematic",
+        "type": "image",
+        "fallback_queries": ["India Asia plate collision Himalayas", "tectonic collision mountain formation"]
+      },
+      "emphasis_text": {
+        "text": "CRASH = HIMALAYAS! 🏔️",
+        "preset": "minimal"
+      },
+      "effects": {
+        "ken_burns": "zoom_out",
+        "transition": "crossfade"
+      }
+    },
+    {
+      "id": 4,
+      "narration": "यानी Mount Everest exist ही नहीं करता अगर India island न होता! Follow करो!",
+      "tts_style": "Promo",
+      "media": {
+        "query": "majestic Mount Everest peak above clouds with dramatic cinematic lighting, photorealistic aerial view, golden hour",
+        "type": "image",
+        "fallback_queries": ["Mount Everest peak dramatic", "Everest highest mountain cinematic"]
+      },
+      "effects": {
+        "ken_burns": "zoom_in",
+        "transition": "crossfade"
+      }
+    }
+  ]
+}

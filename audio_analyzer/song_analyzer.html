@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Mood Analyzer & Library</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f0f2f5; padding: 20px; color: #1c1e21; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1, h2 { color: #1877f2; margin-bottom: 10px; }
+        
+        /* Library Control Section */
+        .library-controls { background: #eef2f7; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .library-input-group { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .library-input-group input[type="text"] { flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+        
+        button { background: #1877f2; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.9rem; }
+        button:hover { background: #146be6; }
+        button.secondary { background: #606770; }
+        button.secondary:hover { background: #484f57; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .control-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+        .slider-row { display: flex; align-items: center; gap: 10px; }
+        .slider-row span { font-size: 0.8rem; color: #606770; width: 50px; }
+        input[type="range"] { flex-grow: 1; }
+        .value-box { width: 50px; text-align: center; background: #e4e6eb; border: none; padding: 4px; border-radius: 4px; font-size: 0.9rem; }
+        
+        select, input[type="number"], input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        
+        .results { margin-top: 30px; border-top: 2px solid #e4e6eb; padding-top: 20px; }
+        .mood-list { list-style: none; padding: 0; }
+        .mood-item { display: flex; justify-content: space-between; padding: 10px; background: #f7f8fa; margin-bottom: 5px; border-left: 4px solid #1877f2; border-radius: 4px; align-items: center; }
+        .mood-name { font-weight: bold; font-size: 1rem; }
+        .mood-pct { font-weight: bold; color: #1877f2; }
+        
+        .total-check { text-align: right; margin-top: 5px; font-weight: bold; color: #606770; }
+
+        /* Library Table */
+        .library-table-container { margin-top: 30px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #1877f2; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+        .mood-cell { font-family: monospace; color: #555; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎵 Music Mood Library Builder</h1>
+    
+    <!-- Library Controls -->
+    <div class="library-controls">
+        <h2>Library Management</h2>
+        <div class="library-input-group">
+            <input type="text" id="song-name-input" placeholder="Enter Song Name (e.g. Solar Power Intro)">
+            <button onclick="addToLibrary()">Add to Library</button>
+            <button class="secondary" onclick="exportLibrary()">Export JSON</button>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- Left Column: Musical Characteristics -->
+        <div>
+            <h2>Musical Features</h2>
+            
+            <!-- Duration -->
+            <div class="control-group">
+                <label>Duration (seconds)</label>
+                <div class="slider-row">
+                    <span>0</span>
+                    <input type="range" id="duration" min="0" max="600" value="180" oninput="updateVal('duration', 's'); calculate()">
+                    <span>600+</span>
+                    <input type="text" id="txt-duration" class="value-box" value="180" onchange="syncSlider('duration', this.value)">
+                </div>
+            </div>
+
+            <!-- Tempo -->
+            <div class="control-group">
+                <label>Tempo (BPM)</label>
+                <div class="slider-row">
+                    <span>0</span>
+                    <input type="range" id="tempo" min="0" max="220" value="120" oninput="updateVal('tempo', ' bpm'); calculate()">
+                    <span>220</span>
+                    <input type="text" id="txt-tempo" class="value-box" value="120" onchange="syncSlider('tempo', this.value)">
+                </div>
+                <small id="tempo-label" style="color:#606770; display:block; margin-top:2px;">Medium Tempo</small>
+            </div>
+
+            <!-- Loudness -->
+            <div class="control-group">
+                <label>Loudness (dB)</label>
+                <div class="slider-row">
+                    <span>-60</span>
+                    <input type="range" id="loudness" min="-60" max="0" value="-10" oninput="updateVal('loudness', ' dB'); calculate()">
+                    <span>0</span>
+                    <input type="text" id="txt-loudness" class="value-box" value="-10" onchange="syncSlider('loudness', this.value)">
+                </div>
+            </div>
+
+            <!-- Key -->
+            <div class="control-group">
+                <label>Key</label>
+                <select id="key" onchange="calculate()">
+                    <option value="C">C</option>
+                    <option value="C#">C# / Db</option>
+                    <option value="D">D</option>
+                    <option value="D#">D# / Eb</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                    <option value="F#">F# / Gb</option>
+                    <option value="G">G</option>
+                    <option value="G#">G# / Ab</option>
+                    <option value="A">A</option>
+                    <option value="A#">A# / Bb</option>
+                    <option value="B">B</option>
+                </select>
+            </div>
+
+            <!-- Camelot -->
+            <div class="control-group">
+                <label>Camelot</label>
+                <input type="text" id="camelot" placeholder="e.g. 5B" value="8B" oninput="calculate()">
+            </div>
+
+            <!-- Explicit -->
+            <div class="control-group">
+                <label>Explicit Content</label>
+                <select id="explicit" onchange="calculate()">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Right Column: Audio Features -->
+        <div>
+            <h2>Audio Analysis Features</h2>
+
+            <!-- Happiness -->
+            <div class="control-group">
+                <label>Happiness (Valence)</label>
+                <div class="slider-row">
+                    <span>Sad</span>
+                    <input type="range" id="happiness" min="0" max="100" value="50" oninput="updateVal('happiness', '%'); calculate()">
+                    <span>Happy</span>
+                    <input type="text" id="txt-happiness" class="value-box" value="50" onchange="syncSlider('happiness', this.value)">
+                </div>
+            </div>
+
+            <!-- Danceability -->
+            <div class="control-group">
+                <label>Danceability</label>
+                <div class="slider-row">
+                    <span>Static</span>
+                    <input type="range" id="danceability" min="0" max="100" value="50" oninput="updateVal('danceability', '%'); calculate()">
+                    <span>Groovy</span>
+                    <input type="text" id="txt-danceability" class="value-box" value="50" onchange="syncSlider('danceability', this.value)">
+                </div>
+            </div>
+
+            <!-- Energy -->
+            <div class="control-group">
+                <label>Energy</label>
+                <div class="slider-row">
+                    <span>Calm</span>
+                    <input type="range" id="energy" min="0" max="100" value="50" oninput="updateVal('energy', '%'); calculate()">
+                    <span>High</span>
+                    <input type="text" id="txt-energy" class="value-box" value="50" onchange="syncSlider('energy', this.value)">
+                </div>
+            </div>
+
+            <!-- Acousticness -->
+            <div class="control-group">
+                <label>Acousticness</label>
+                <div class="slider-row">
+                    <span>Synth</span>
+                    <input type="range" id="acousticness" min="0" max="100" value="20" oninput="updateVal('acousticness', '%'); calculate()">
+                    <span>Acoustic</span>
+                    <input type="text" id="txt-acousticness" class="value-box" value="20" onchange="syncSlider('acousticness', this.value)">
+                </div>
+            </div>
+
+            <!-- Instrumentalness -->
+            <div class="control-group">
+                <label>Instrumentalness</label>
+                <div class="slider-row">
+                    <span>Vocal</span>
+                    <input type="range" id="instrumentalness" min="0" max="100" value="10" oninput="updateVal('instrumentalness', '%'); calculate()">
+                    <span>Instrumental</span>
+                    <input type="text" id="txt-instrumentalness" class="value-box" value="10" onchange="syncSlider('instrumentalness', this.value)">
+                </div>
+            </div>
+
+            <!-- Liveness -->
+            <div class="control-group">
+                <label>Liveness</label>
+                <div class="slider-row">
+                    <span>Studio</span>
+                    <input type="range" id="liveness" min="0" max="100" value="10" oninput="updateVal('liveness', '%'); calculate()">
+                    <span>Live</span>
+                    <input type="text" id="txt-liveness" class="value-box" value="10" onchange="syncSlider('liveness', this.value)">
+                </div>
+            </div>
+
+            <!-- Speechiness -->
+            <div class="control-group">
+                <label>Speechiness</label>
+                <div class="slider-row">
+                    <span>Music</span>
+                    <input type="range" id="speechiness" min="0" max="100" value="5" oninput="updateVal('speechiness', '%'); calculate()">
+                    <span>Spoken</span>
+                    <input type="text" id="txt-speechiness" class="value-box" value="5" onchange="syncSlider('speechiness', this.value)">
+                </div>
+            </div>
+            
+            <!-- Popularity -->
+             <div class="control-group">
+                <label>Popularity</label>
+                <div class="slider-row">
+                    <span>0</span>
+                    <input type="range" id="popularity" min="0" max="100" value="50" oninput="updateVal('popularity', '/100'); calculate()">
+                    <span>100</span>
+                    <input type="text" id="txt-popularity" class="value-box" value="50" onchange="syncSlider('popularity', this.value)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results">
+        <h2>Top 5 Moods (Calculated from 18 Archetypes)</h2>
+        <ul class="mood-list" id="mood-results"></ul>
+        <div class="total-check" id="sum-display">Total: 100.0%</div>
+    </div>
+
+    <!-- Library Table -->
+    <div class="library-table-container">
+        <h2>Music Library</h2>
+        <table id="library-table">
+            <thead>
+                <tr>
+                    <th width="30%">Song Name (Cleaned)</th>
+                    <th width="70%">Associated Moods (Ranked)</th>
+                </tr>
+            </thead>
+            <tbody id="library-body">
+                <!-- Rows added here -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    // Expanded list of 18 Archetypes
+    const archetypes = [
+        { name: "Happy",      w: { h: 3, e: 1, d: 2, a: 0.5, i: 0.5 }, ideals: { h: 90, e: 70, d: 75, a: 20, i: 10 } },
+        { name: "Sad",        w: { h: 3, e: 1, d: 0.5, a: 1.5, i: 0.5 }, ideals: { h: 10, e: 20, d: 20, a: 60, i: 20 } },
+        { name: "Angry",      w: { h: 2, e: 3, d: 1, a: 1, i: 0.5 }, ideals: { h: 15, e: 95, d: 60, a: 10, i: 10 } },
+        { name: "Calm",       w: { h: 0.5, e: 2.5, d: 0.5, a: 1.5, i: 1 }, ideals: { h: 60, e: 10, d: 10, a: 80, i: 80 } },
+        { name: "Energetic",  w: { h: 0.5, e: 3, d: 2, a: 0.5, i: 0.5 }, ideals: { h: 70, e: 90, d: 80, a: 10, i: 10 } },
+        { name: "Romantic",   w: { h: 1.5, e: 1.5, d: 0.5, a: 2, i: 1 }, ideals: { h: 75, e: 20, d: 20, a: 90, i: 30 } },
+        { name: "Dark",       w: { h: 2, e: 1.5, d: 0.5, a: 1, i: 1 }, ideals: { h: 5, e: 60, d: 20, a: 20, i: 90 } },
+        { name: "Melancholic", w: { h: 2, e: 1, d: 0.5, a: 1.5, i: 1 }, ideals: { h: 20, e: 30, d: 15, a: 70, i: 40 } },
+        { name: "Euphoric",   w: { h: 2.5, e: 2.5, d: 2, a: 0.5, i: 0.5 }, ideals: { h: 95, e: 90, d: 85, a: 10, i: 0 } },
+        { name: "Groovy",     w: { h: 1, e: 1, d: 3, a: 0.5, i: 0.5 }, ideals: { h: 70, e: 70, d: 95, a: 30, i: 20 } },
+        { name: "Focus",      w: { h: 0.5, e: 0.5, d: 0.5, a: 1, i: 1 }, ideals: { h: 50, e: 15, d: 10, a: 20, i: 95 } },
+        { name: "Tense",      w: { h: 1, e: 2, d: 0.5, a: 1, i: 1.5 }, ideals: { h: 20, e: 70, d: 10, a: 10, i: 80 } },
+        { name: "Epic",       w: { h: 0.5, e: 2.5, d: 1, a: 0.5, i: 1.5 }, ideals: { h: 50, e: 95, d: 30, a: 20, i: 90 } },
+        { name: "Lazy",       w: { h: 1, e: 0.5, d: 0.5, a: 1, i: 0.5 }, ideals: { h: 70, e: 5, d: 10, a: 50, i: 10 } },
+        { name: "Dreamy",     w: { h: 1, e: 0.5, d: 0.5, a: 1.5, i: 1.5 }, ideals: { h: 60, e: 10, d: 10, a: 90, i: 90 } },
+        { name: "Scary",      w: { h: 1, e: 2, d: 0.5, a: 1, i: 1.5 }, ideals: { h: 5, e: 80, d: 20, a: 20, i: 90 } },
+        { name: "Mysterious", w: { h: 0.5, e: 1, d: 0.5, a: 1, i: 1.5 }, ideals: { h: 30, e: 50, d: 10, a: 20, i: 95 } },
+        { name: "Bright",     w: { h: 2.5, e: 0.5, d: 1, a: 1, i: 0.5 }, ideals: { h: 90, e: 30, d: 30, a: 50, i: 10 } }
+    ];
+
+    // Global variable to store library
+    let musicLibrary = [];
+    let currentTop5Moods = [];
+
+    // Helper to update text box when slider moves
+    function updateVal(id, suffix) {
+        const val = document.getElementById(id).value;
+        document.getElementById('txt-' + id).value = val;
+        if(id === 'tempo') {
+            let label = "Medium Tempo";
+            if(val < 80) label = "Slow Tempo";
+            if(val > 129) label = "Fast Tempo";
+            document.getElementById('tempo-label').innerText = label;
+        }
+    }
+
+    function syncSlider(id, val) {
+        document.getElementById(id).value = val;
+        calculate();
+    }
+
+    function calculate() {
+        // 1. Get Inputs
+        const inputs = {
+            h: parseFloat(document.getElementById('happiness').value),
+            e: parseFloat(document.getElementById('energy').value),
+            d: parseFloat(document.getElementById('danceability').value),
+            a: parseFloat(document.getElementById('acousticness').value),
+            i: parseFloat(document.getElementById('instrumentalness').value),
+            tempo: parseFloat(document.getElementById('tempo').value)
+        };
+
+        // 2. Calculate "Raw Scores" for all moods using Inverse Distance
+        let rawScores = [];
+        archetypes.forEach(mood => {
+            let dist = 0;
+            const features = ['h', 'e', 'd', 'a', 'i'];
+            
+            features.forEach(feat => {
+                const diff = inputs[feat] - mood.ideals[feat];
+                dist += (diff * diff) * mood.w[feat];
+            });
+
+            // Tempo adjustments (loose penalty)
+            if(mood.name === "Energetic" || mood.name === "Happy" || mood.name === "Groovy" || mood.name === "Euphoric") {
+                 if(inputs.tempo < 90) dist += 50;
+            }
+            if(mood.name === "Calm" || mood.name === "Romantic" || mood.name === "Dreamy") {
+                 if(inputs.tempo > 120) dist += 50;
+            }
+
+            const score = 1 / (Math.sqrt(dist) + 0.1);
+            rawScores.push({ name: mood.name, score: score });
+        });
+
+        // 3. Normalize to Percentages (Sum = 100)
+        const totalSum = rawScores.reduce((sum, item) => sum + item.score, 0);
+        
+        let finalResults = rawScores.map(item => {
+            return {
+                name: item.name,
+                percentage: (item.score / totalSum) * 100
+            };
+        });
+
+        // Sort descending
+        finalResults.sort((a, b) => b.percentage - a.percentage);
+
+        // 4. Render Top 5
+        const list = document.getElementById('mood-results');
+        list.innerHTML = '';
+        const top5 = finalResults.slice(0, 5);
+        
+        // Save to global for Library use
+        currentTop5Moods = top5.map(m => m.name);
+
+        let top5Sum = 0;
+        top5.forEach(mood => {
+            top5Sum += mood.percentage;
+            const li = document.createElement('li');
+            li.className = 'mood-item';
+            li.innerHTML = `
+                <span class="mood-name">${mood.name}</span>
+                <span class="mood-pct">${mood.percentage.toFixed(1)}%</span>
+            `;
+            list.appendChild(li);
+        });
+
+        document.getElementById('sum-display').innerText = `Top 5 Total: ${top5Sum.toFixed(1)}% (Hidden: ${(100 - top5Sum).toFixed(1)}%)`;
+    }
+
+    function addToLibrary() {
+        const rawName = document.getElementById('song-name-input').value;
+        
+        if(!rawName.trim()) {
+            alert("Please enter a song name.");
+            return;
+        }
+
+        // Clean name: lowercase, no spaces, replace special chars with underscore
+        const cleanName = rawName.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+
+        // Create entry
+        const entry = {
+            name: cleanName,
+            moods: [...currentTop5Moods] // Clone array
+        };
+
+        musicLibrary.push(entry);
+        
+        // Update Table
+        renderTable();
+        
+        // Clear input for next song
+        document.getElementById('song-name-input').value = '';
+        document.getElementById('song-name-input').focus();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('library-body');
+        tbody.innerHTML = '';
+
+        musicLibrary.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.name}</td>
+                <td class="mood-cell">[${item.moods.join(', ')}]</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function exportLibrary() {
+        if(musicLibrary.length === 0) {
+            alert("Library is empty. Add some songs first.");
+            return;
+        }
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(musicLibrary, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "music_library.json");
+        document.body.appendChild(downloadAnchorNode); // required for firefox
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    }
+
+    // Initial Calculation
+    calculate();
+
+</script>
+
+</body>
+</html>

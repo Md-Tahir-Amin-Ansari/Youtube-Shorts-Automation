@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Music Labeler - Training Set Builder</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --warning: #d97706;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--card);
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
+
+        .controls { display: flex; gap: 12px; align-items: center; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-secondary:hover { background: #475569; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .save-indicator {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .save-indicator.saved { background: #dcfce7; color: var(--success); }
+        .save-indicator.unsaved { background: #fef3c7; color: var(--warning); }
+
+        /* Mood Reference Panel */
+        .mood-reference {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgb(0 0 0 / 0.05);
+        }
+
+        .mood-reference-header {
+            padding: 16px 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .mood-reference-header h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .mood-reference-header .toggle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            transition: transform 0.2s;
+        }
+
+        .mood-reference-body {
+            display: none;
+            padding: 0 24px 20px;
+        }
+
+        .mood-reference-body.open { display: block; }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .mood-def {
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            background: #f8fafc;
+        }
+
+        .mood-def .mood-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .mood-def .mood-desc {
+            font-size: 0.8rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        .mood-def .mood-examples {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* Color-code mood categories */
+        .mood-def.energy    { border-left-color: #ef4444; }
+        .mood-def.calm      { border-left-color: #3b82f6; }
+        .mood-def.dark      { border-left-color: #6b21a8; }
+        .mood-def.positive  { border-left-color: #f59e0b; }
+        .mood-def.neutral   { border-left-color: #64748b; }
+
+        /* Progress bar */
+        .progress-bar {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .progress-bar .bar-track {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar .bar-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .progress-bar .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        /* Song cards */
+        .song-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        .song-card.edited {
+            border-left: 4px solid var(--success);
+        }
+
+        .song-info h3 { margin: 0 0 8px 0; color: var(--text); font-size: 1.05rem; word-break: break-all; }
+        .song-meta { font-size: 0.8rem; color: #64748b; line-height: 1.6; }
+        .song-meta span { display: inline-block; background: #f1f5f9; padding: 2px 8px; border-radius: 4px; margin: 2px 4px 2px 0; }
+        .song-meta .bpm { background: #dbeafe; color: #1d4ed8; }
+        .song-meta .energy { background: #fee2e2; color: #dc2626; }
+        .song-meta .format { background: #f3e8ff; color: #7c3aed; }
+
+        .mood-selectors {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .mood-slot {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .mood-slot label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #f1f5f9;
+            font-size: 0.85rem;
+            width: 100%;
+        }
+
+        select:focus { outline: 2px solid var(--primary); }
+
+        .hidden { display: none; }
+
+        #empty-state {
+            text-align: center;
+            padding: 60px;
+            background: #fff;
+            border-radius: 12px;
+            border: 2px dashed var(--border);
+        }
+
+        #empty-state .restore-notice {
+            margin-top: 20px;
+            padding: 16px;
+            background: #dbeafe;
+            border-radius: 8px;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Director's Labeling Tool</h1>
+        <div class="controls">
+            <span class="save-indicator saved" id="save-status">Auto-saved</span>
+            <input type="file" id="file-input" class="hidden" accept=".json">
+            <button class="btn btn-secondary" onclick="document.getElementById('file-input').click()">Import JSON</button>
+            <button class="btn btn-primary" onclick="exportData()">Export rubrics.json</button>
+            <button class="btn btn-danger" onclick="clearStorage()">Clear Cache</button>
+        </div>
+    </header>
+
+    <!-- Mood Reference Panel (collapsible) -->
+    <div class="mood-reference">
+        <div class="mood-reference-header" onclick="toggleMoodRef()">
+            <h2>Mood Definitions Guide</h2>
+            <span class="toggle" id="mood-toggle">+</span>
+        </div>
+        <div class="mood-reference-body" id="mood-ref-body">
+            <p style="font-size:0.85rem; color:#64748b; margin-top:0;">
+                Assign moods by <strong>what the music makes you feel</strong>, not genre. Rank 1 = strongest mood.
+                Ask: "If this played behind a video scene, what emotion would the viewer feel?"
+            </p>
+            <div class="mood-grid">
+                <!-- HIGH ENERGY -->
+                <div class="mood-def energy">
+                    <div class="mood-name">Energetic</div>
+                    <div class="mood-desc">High tempo, driving beat, makes you want to move. Pure physical energy without specific emotion.</div>
+                    <div class="mood-examples">Fast drums, strong bass, workout music feel</div>
+                </div>
+                <div class="mood-def energy">
+                    <div class="mood-name">Epic</div>
+                    <div class="mood-desc">Grand, cinematic, building to something massive. Often has dynamic range — quiet parts exploding into loud. Hero moments.</div>
+                    <div class="mood-examples">Orchestral swells, trailer music, Hans Zimmer vibes</div>
+                </div>
+                <div class="mood-def energy">
+                    <div class="mood-name">Euphoric</div>
+                    <div class="mood-desc">Peak joy + peak energy combined. The emotional climax — festival drop, triumphant victory, pure ecstasy.</div>
+                    <div class="mood-examples">EDM drops, uplifting trance, celebration anthems</div>
+                </div>
+                <div class="mood-def energy">
+                    <div class="mood-name">Angry</div>
+                    <div class="mood-desc">Aggressive, confrontational, raw intensity. Feels like conflict or rebellion. Heavy, distorted, in-your-face.</div>
+                    <div class="mood-examples">Heavy guitars, harsh sounds, rapid aggressive beats</div>
+                </div>
+
+                <!-- POSITIVE / WARM -->
+                <div class="mood-def positive">
+                    <div class="mood-name">Happy</div>
+                    <div class="mood-desc">Cheerful, upbeat, light-hearted. Makes you smile. Medium-high energy but warm, not aggressive.</div>
+                    <div class="mood-examples">Ukulele, whistling, bright piano, "feel good" vibe</div>
+                </div>
+                <div class="mood-def positive">
+                    <div class="mood-name">Bright</div>
+                    <div class="mood-desc">Optimistic, clear, sunny. Like Happy but calmer — more "beautiful morning" than "party." Sparkly, clean tones.</div>
+                    <div class="mood-examples">Acoustic guitar, light strings, gentle positivity</div>
+                </div>
+                <div class="mood-def positive">
+                    <div class="mood-name">Romantic</div>
+                    <div class="mood-desc">Warm, intimate, tender. Love and closeness. Smooth, soft instrumentation. Emotional but not sad.</div>
+                    <div class="mood-examples">Soft piano, smooth jazz, gentle vocals, string quartets</div>
+                </div>
+                <div class="mood-def positive">
+                    <div class="mood-name">Groovy</div>
+                    <div class="mood-desc">Rhythmic, funky, head-bobbing. The beat is the star. Makes you nod along, tap your foot. Cool and confident.</div>
+                    <div class="mood-examples">Funk bass, lo-fi beats, jazzy drums, swagger</div>
+                </div>
+
+                <!-- CALM / LOW ENERGY -->
+                <div class="mood-def calm">
+                    <div class="mood-name">Calm</div>
+                    <div class="mood-desc">Peaceful, relaxed, no tension. Background-friendly. Low energy, gentle dynamics. "Everything is fine."</div>
+                    <div class="mood-examples">Ambient pads, soft piano, nature sounds, spa music</div>
+                </div>
+                <div class="mood-def calm">
+                    <div class="mood-name">Dreamy</div>
+                    <div class="mood-desc">Floaty, ethereal, otherworldly. Like Calm but with a sense of wonder or imagination. Reverb-heavy, spacious.</div>
+                    <div class="mood-examples">Synth pads, reverb guitars, celestial textures, space vibes</div>
+                </div>
+                <div class="mood-def calm">
+                    <div class="mood-name">Lazy</div>
+                    <div class="mood-desc">Slow, laid-back, unhurried. Casual and effortless. Lower energy than Calm — more "Sunday afternoon nap."</div>
+                    <div class="mood-examples">Slow tempo, minimal, lo-fi chill, easy listening</div>
+                </div>
+                <div class="mood-def calm">
+                    <div class="mood-name">Focus</div>
+                    <div class="mood-desc">Steady, unobtrusive, mentally stimulating. Not emotional — designed to keep you in the zone. Minimal, repetitive.</div>
+                    <div class="mood-examples">Lo-fi study beats, minimal techno, ambient electronic</div>
+                </div>
+
+                <!-- DARK / NEGATIVE -->
+                <div class="mood-def dark">
+                    <div class="mood-name">Dark</div>
+                    <div class="mood-desc">Ominous, heavy, foreboding. Something bad is happening or about to. Low frequencies, minor keys, oppressive.</div>
+                    <div class="mood-examples">Low drones, minor chords, heavy bass, villainous</div>
+                </div>
+                <div class="mood-def dark">
+                    <div class="mood-name">Tense</div>
+                    <div class="mood-desc">Suspenseful, anxious, edge-of-seat. Building pressure, unresolved. You're waiting for something to happen.</div>
+                    <div class="mood-examples">Staccato strings, ticking rhythms, rising pitch, thriller vibes</div>
+                </div>
+                <div class="mood-def dark">
+                    <div class="mood-name">Scary</div>
+                    <div class="mood-desc">Frightening, unsettling, creepy. Like Dark+Tense but worse — actual dread or horror. Dissonant, unpredictable.</div>
+                    <div class="mood-examples">Dissonant strings, sudden stabs, eerie textures, horror scores</div>
+                </div>
+                <div class="mood-def dark">
+                    <div class="mood-name">Mysterious</div>
+                    <div class="mood-desc">Curious, enigmatic, unknown. Something hidden is being revealed. Less threatening than Dark — more intriguing.</div>
+                    <div class="mood-examples">Unusual instruments, sparse melodies, detective/discovery feel</div>
+                </div>
+
+                <!-- SAD / REFLECTIVE -->
+                <div class="mood-def neutral">
+                    <div class="mood-name">Sad</div>
+                    <div class="mood-desc">Sorrowful, heartbroken, grief. Clear emotional pain. Slow, minor key, stripped-back. Makes you feel loss.</div>
+                    <div class="mood-examples">Minor piano, crying violin, sparse arrangement, raw emotion</div>
+                </div>
+                <div class="mood-def neutral">
+                    <div class="mood-name">Melancholic</div>
+                    <div class="mood-desc">Bittersweet, nostalgic, wistful. Sad but beautiful — "tears at sunset." More reflective than Sad, less raw pain.</div>
+                    <div class="mood-examples">Gentle strings, nostalgic melodies, autumn/rainy day feeling</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-bar" id="progress">
+        <div class="stats">
+            <span id="progress-text">0 / 0 songs labeled</span>
+            <span id="edited-count">0 edited this session</span>
+        </div>
+        <div class="bar-track">
+            <div class="bar-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <div id="empty-state">
+        <h2>No Songs Loaded</h2>
+        <p>Import your <code>test_catalog.json</code> to start labeling.</p>
+        <div class="restore-notice hidden" id="restore-notice">
+            <p>Previous session found! Click "Restore" to continue where you left off.</p>
+            <button class="btn btn-primary" onclick="restoreFromStorage()">Restore Previous Session</button>
+        </div>
+    </div>
+
+    <div id="song-list"></div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'labeler_session_v1';
+
+    const MOODS = [
+        "None", "Happy", "Sad", "Angry", "Calm", "Energetic", "Romantic", "Dark",
+        "Melancholic", "Euphoric", "Groovy", "Focus", "Tense", "Epic",
+        "Lazy", "Dreamy", "Scary", "Mysterious", "Bright"
+    ];
+
+    let currentData = [];
+    let editedSongs = new Set(); // Track which songs were manually edited
+
+    // === LOCAL STORAGE ===
+
+    function saveToStorage() {
+        if (currentData.length === 0) return;
+        const payload = {
+            data: currentData,
+            edited: Array.from(editedSongs),
+            timestamp: Date.now()
+        };
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            showSaveStatus('saved');
+        } catch (e) {
+            console.error('localStorage save failed:', e);
+            showSaveStatus('unsaved');
+        }
+    }
+
+    function loadFromStorage() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            return JSON.parse(raw);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function restoreFromStorage() {
+        const saved = loadFromStorage();
+        if (!saved) return;
+        currentData = saved.data;
+        editedSongs = new Set(saved.edited || []);
+        renderSongs();
+        updateProgress();
+    }
+
+    function clearStorage() {
+        if (!confirm('Clear all saved progress? This cannot be undone.\n\nMake sure you exported rubrics.json first!')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        currentData = [];
+        editedSongs = new Set();
+        document.getElementById('song-list').innerHTML = '';
+        document.getElementById('empty-state').classList.remove('hidden');
+        document.getElementById('progress').style.display = 'none';
+        showSaveStatus('saved');
+    }
+
+    function showSaveStatus(state) {
+        const el = document.getElementById('save-status');
+        if (state === 'saved') {
+            el.className = 'save-indicator saved';
+            el.textContent = 'Auto-saved';
+        } else {
+            el.className = 'save-indicator unsaved';
+            el.textContent = 'Unsaved!';
+        }
+    }
+
+    // === CHECK FOR SAVED SESSION ON LOAD ===
+    (function checkSavedSession() {
+        const saved = loadFromStorage();
+        if (saved && saved.data && saved.data.length > 0) {
+            const notice = document.getElementById('restore-notice');
+            notice.classList.remove('hidden');
+            const ago = Math.round((Date.now() - saved.timestamp) / 60000);
+            const timeStr = ago < 60 ? `${ago} min ago` : `${Math.round(ago/60)} hours ago`;
+            notice.querySelector('p').textContent =
+                `Previous session found: ${saved.data.length} songs, ${(saved.edited || []).length} edited (saved ${timeStr}). Click Restore to continue.`;
+        }
+    })();
+
+    // === FILE IMPORT ===
+    document.getElementById('file-input').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const json = JSON.parse(e.target.result);
+
+                // Merge with existing edits if we have saved data with matching songs
+                const saved = loadFromStorage();
+                if (saved && saved.data && saved.data.length > 0) {
+                    const merge = confirm(
+                        `Found ${saved.data.length} songs in cache (${(saved.edited||[]).length} edited).\n\n` +
+                        `OK = Merge edits into new import (keeps your corrections)\n` +
+                        `Cancel = Start fresh with new file`
+                    );
+                    if (merge) {
+                        // Build lookup of saved moods by filename
+                        const savedMoods = {};
+                        saved.data.forEach(s => { savedMoods[s.file] = s.moods; });
+                        json.forEach(song => {
+                            if (savedMoods[song.file]) {
+                                song.moods = savedMoods[song.file];
+                            }
+                        });
+                        editedSongs = new Set(saved.edited || []);
+                    } else {
+                        editedSongs = new Set();
+                    }
+                }
+
+                currentData = json;
+                renderSongs();
+                updateProgress();
+                saveToStorage();
+            } catch (err) {
+                alert("Error parsing JSON file: " + err.message);
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    // === RENDER ===
+    function renderSongs() {
+        const container = document.getElementById('song-list');
+        const emptyState = document.getElementById('empty-state');
+
+        container.innerHTML = '';
+        emptyState.classList.add('hidden');
+        document.getElementById('progress').style.display = 'block';
+
+        currentData.forEach((song, songIdx) => {
+            const card = document.createElement('div');
+            card.className = 'song-card' + (editedSongs.has(song.file) ? ' edited' : '');
+            card.id = `song-${songIdx}`;
+
+            // Extract useful metrics for display
+            const bpm = song.metrics ? song.metrics.bpm : (song.raw_features ? Math.round(song.raw_features.bpm) : 'N/A');
+            const energy = song.metrics ? song.metrics.energy_score : (song.raw_features ? Math.round(song.raw_features.rms_mean * 100) : 'N/A');
+            const format = song.preferred_format || 'N/A';
+            const hpRatio = song.raw_features ? song.raw_features.h_p_ratio.toFixed(1) : 'N/A';
+            const isVocal = song.is_vocal ? 'Vocal' : 'Instrumental';
+
+            const info = `
+                <div class="song-info">
+                    <h3>${song.file}</h3>
+                    <div class="song-meta">
+                        <span class="bpm">BPM: ${bpm}</span>
+                        <span class="energy">Energy: ${energy}</span>
+                        <span class="format">${format}</span>
+                        <span>H/P: ${hpRatio}</span>
+                        <span>${isVocal}</span>
+                    </div>
+                </div>
+            `;
+
+            let selectors = '<div class="mood-selectors">';
+            for (let i = 0; i < 5; i++) {
+                const currentMood = (song.moods && song.moods[i]) ? song.moods[i] : "None";
+                selectors += `
+                    <div class="mood-slot">
+                        <label>Rank ${i + 1}</label>
+                        <select onchange="updateMood(${songIdx}, ${i}, this.value)">
+                            ${MOODS.map(m => `<option value="${m}" ${m === currentMood ? 'selected' : ''}>${m}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }
+            selectors += '</div>';
+
+            card.innerHTML = info + selectors;
+            container.appendChild(card);
+        });
+    }
+
+    function updateMood(songIdx, moodIdx, value) {
+        if (!currentData[songIdx].moods) currentData[songIdx].moods = [];
+        currentData[songIdx].moods[moodIdx] = value;
+
+        // Mark as edited
+        editedSongs.add(currentData[songIdx].file);
+        const card = document.getElementById(`song-${songIdx}`);
+        if (card) card.classList.add('edited');
+
+        // Auto-save
+        saveToStorage();
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const total = currentData.length;
+        if (total === 0) return;
+
+        // "Labeled" = has at least 1 non-None mood
+        const labeled = currentData.filter(s =>
+            s.moods && s.moods.some(m => m && m !== 'None')
+        ).length;
+
+        const pct = Math.round((labeled / total) * 100);
+        document.getElementById('progress-text').textContent = `${labeled} / ${total} songs labeled (${pct}%)`;
+        document.getElementById('edited-count').textContent = `${editedSongs.size} edited this session`;
+        document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    // === MOOD REFERENCE TOGGLE ===
+    function toggleMoodRef() {
+        const body = document.getElementById('mood-ref-body');
+        const toggle = document.getElementById('mood-toggle');
+        const isOpen = body.classList.toggle('open');
+        toggle.textContent = isOpen ? '-' : '+';
+    }
+
+    // === EXPORT ===
+    function exportData() {
+        if (currentData.length === 0) {
+            alert("No data to export!");
+            return;
+        }
+
+        // Clean up: filter out "None" moods, keep raw_features for ML training
+        const exportSet = currentData.map(song => {
+            return {
+                name: song.name,
+                file: song.file,
+                moods: (song.moods || []).filter(m => m && m !== "None"),
+                raw_features: song.raw_features
+            };
+        });
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportSet, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "rubrics.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+
+        alert(`Exported ${exportSet.length} songs to rubrics.json\n\nEdited: ${editedSongs.size} songs`);
+    }
+</script>
+
+</body>
+</html>

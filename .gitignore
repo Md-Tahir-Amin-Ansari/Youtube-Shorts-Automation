@@ -1,23 +1,56 @@
-# Ignore all jpg files
+# Secrets
+.env
+api.md
+FreeImageGen.md
+yt_secrets.json
+token.pickle
+OPENAI.MD
+
+# ML models (binary blobs)
+*.pkl
+*.pickle
+
+# Media files (downloaded/generated)
 *.jpg
-
-# Ignore all png files
 *.png
-
-# Ignore all gif files
 *.gif
-
-# Ignore all mp4 files
 *.mp4
+*.mp3
+*.wav
+*.csv
 
-# Ignore media assets directory
+# Output directories
 /media_assets/
-
-# Ignore poc output directories
 /poc/output/
 /poc/stress_test_output/
+/pipeline_test/output/
+/pipeline_test/test_media/
+/pipeline_test/assets/bgm/
+/pipeline_test/assets/sfx/
+/videos/
+/Analytical/
+ANALYTICS_HISTORY.md
 
-# Ignore log files
+# Log files
 *.log
 poc/debug_log.txt
 poc/stress_test_log.txt
+
+# Virtual environment
+/mms-tts-env/
+
+# Generated audio
+mms_tts_output.wav
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE / tools
+.gemini/
+.claude/
+nul
+
+VIDEO_HISTORY.md
+
+tests
