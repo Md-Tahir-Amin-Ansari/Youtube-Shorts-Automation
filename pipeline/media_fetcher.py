@@ -253,7 +253,7 @@ def fetch_google_images(query: str, limit: int = 5) -> list:
 # SOURCE: OPENAI (Primary Professional AI)
 # =============================================================================
 def fetch_openai_image(query: str, limit: int = 1, size: str = "1024x1024") -> list:
-    """Generate image via OpenAI gpt-image-2 (cheaper, faster, better text)."""
+    """Generate image via OpenAI GPT Image 2.5 Flare."""
     global _ai_gen_usage_count
     cache_key = ("openai", query)
     if cache_key in _query_cache: return _query_cache[cache_key]
@@ -264,9 +264,9 @@ def fetch_openai_image(query: str, limit: int = 1, size: str = "1024x1024") -> l
         _ai_gen_usage_count += 1
         print(f"      [OpenAI] Generating image #{_ai_gen_usage_count}: '{query[:60]}'")
         
-        # Note: GPT-image-2 charges per image based on resolution and quality.
+        # Image generation charges per image based on resolution and quality.
         response = openai_client.images.generate(
-            model="gpt-image-2",
+            model="gpt-image-2.5-flare",
             prompt=query,
             n=1, # Strict budget: only one image
             size=size,
