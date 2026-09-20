@@ -40,6 +40,7 @@ Full field reference for `scene_plan.json`. See [LLM_INSTRUCTIONS.md](LLM_INSTRU
 | `duration_target` | number | Yes | Target video length in seconds |
 | `language` | string | Yes | Language code (hindi, urdu, english, etc.) |
 | `format` | string | Yes | `"short"` (1080x1920, 9:16) or `"landscape"` (1920x1080, 16:9) |
+| `tts_provider` | string | No | `"auto"` (default: Murf, then Edge fallback), `"murf"` (Murf only), or `"edge"` (Edge for every scene). |
 | `bgm_mood` | array | No | 5 moods for BGM matching, ordered by importance |
 | `bgm_volume` | number | No | BGM volume 0-1, default 0.15. Keep at 0.10-0.15. |
 | `bgm` | string | No | Direct BGM filename override (skips mood matching) |
@@ -51,7 +52,7 @@ Full field reference for `scene_plan.json`. See [LLM_INSTRUCTIONS.md](LLM_INSTRU
 | `youtube_title` | string | No | YouTube title (printed at end for upload) |
 | `youtube_description` | string | No | YouTube description (printed at end for upload) |
 
-**Note:** Voice and TTS rate are automatic. Murf AI (Miles) is always used, with Edge TTS (Swara) as fallback. Rate is +20% for shorts, +0% for landscape.
+**Note:** `tts_provider` defaults to `"auto"`: Murf AI (Miles) is used first, with Edge TTS (Swara) as fallback. Set `"tts_provider": "edge"` when the entire video should use Edge. Rate is +20% for shorts, +0% for landscape.
 
 ---
 

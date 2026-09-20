@@ -59,11 +59,17 @@ def trim_audio_silence(path: str, threshold: float = 0.01, buffer_ms: int = 50) 
 
     original_dur = audio.duration
     trimmed = audio.subclipped(start_s, end_s)
-    trimmed.write_audiofile(path, fps=fps, logger=None)
+    root, ext = os.path.splitext(path)
+    temp_path = f"{root}.trimmed{ext}"
+
+    # Never overwrite an MP3 while MoviePy/FFmpeg is still decoding it. Doing
+    # so can turn the unread portion of the source into silence.
+    trimmed.write_audiofile(temp_path, fps=fps, logger=None)
     trimmed_dur = end_s - start_s
 
-    audio.close()
     trimmed.close()
+    audio.close()
+    os.replace(temp_path, path)
 
     if original_dur - trimmed_dur > 0.05:
         print(f"             Trimmed silence: {original_dur:.2f}s -> {trimmed_dur:.2f}s "
@@ -175,18 +181,30 @@ def _generate_audio_murf(text: str, voice_id: str, output_path: str,
 
 
 def _generate_audio_for_scene(text: str, output_path: str,
-                              rate: int = 0, style: str = None) -> list:
-    """Generate TTS: always Murf first, auto-fallback to Edge TTS.
+                              rate: int = 0, style: str = None,
+                              provider: str = "auto") -> list:
+    """Generate TTS with the requested provider.
 
     Args:
         text: Narration text
         output_path: Where to save the MP3
         rate: Speech rate as int (Murf: -50..+50). Converted to Edge format on fallback.
         style: Murf voice style override for this scene (default from config)
+        provider: "auto" for Murf with Edge fallback, or "murf" / "edge"
 
     Returns:
         List of (start_sec, end_sec, word_text) tuples
     """
+    edge_rate = f"+{rate}%" if rate >= 0 else f"{rate}%"
+
+    if provider == "edge":
+        return asyncio.run(_generate_audio_async(
+            text, EDGE_FALLBACK_VOICE, output_path, rate=edge_rate
+        ))
+
+    if provider not in {"auto", "murf"}:
+        raise ValueError(f"Unsupported TTS provider: {provider}")
+
     try:
         return _generate_audio_murf(
             text, MURF_VOICE, output_path,
@@ -194,9 +212,10 @@ def _generate_audio_for_scene(text: str, output_path: str,
             locale=MURF_DEFAULT_LOCALE
         )
     except Exception as e:
+        if provider == "murf":
+            raise
         safe_msg = str(e).encode('ascii', 'replace').decode()
         print(f"             Murf failed ({safe_msg}), falling back to Edge TTS")
-        edge_rate = f"+{rate}%" if rate >= 0 else f"{rate}%"
         return asyncio.run(_generate_audio_async(
             text, EDGE_FALLBACK_VOICE, output_path, rate=edge_rate
         ))
@@ -204,14 +223,16 @@ def _generate_audio_for_scene(text: str, output_path: str,
 
 def generate_scene_audio(scenes: list, output_dir: str,
                          tts_rate: int = 0,
-                         trim_silence: bool = False) -> list:
-    """Generate TTS audio for all scenes (Murf primary, Edge fallback).
+                         trim_silence: bool = False,
+                         provider: str = "auto") -> list:
+    """Generate TTS audio for all scenes using one provider strategy.
 
     Args:
         scenes: List of scene dicts (must have id, narration; optional tts_style)
         output_dir: Directory to save audio files
         tts_rate: Global speech rate as int (-50..+50). Default 0.
         trim_silence: Whether to trim leading/trailing silence
+        provider: "auto" for Murf with Edge fallback, or "murf" / "edge"
 
     Returns list of dicts with path, duration, and word_timings per scene.
     """
@@ -235,7 +256,7 @@ def generate_scene_audio(scenes: list, output_dir: str,
         print(f"      Scene {scene_id}: Generating audio...")
         word_timings = _generate_audio_for_scene(
             narration, output_path,
-            rate=tts_rate, style=scene_style
+            rate=tts_rate, style=scene_style, provider=provider
         )
 
         # Trim leading/trailing silence if enabled

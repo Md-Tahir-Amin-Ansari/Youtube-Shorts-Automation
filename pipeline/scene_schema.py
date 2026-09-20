@@ -18,7 +18,8 @@ EXAMPLE_SCENE_PLAN = {
         "title": "Solar Power Explained",
         "duration_target": 15,  # seconds
         "language": "hindi",
-        # Voice: auto (Murf AI Miles primary, Edge TTS Swara fallback)
+        # TTS provider: "auto" (Murf primary, Edge fallback), "murf", or "edge"
+        # "tts_provider": "auto",
         "format": "short",  # "short" = 1080x1920 (9:16 portrait), "landscape" = 1920x1080 (16:9)
         # BGM: mood-based matching (pipeline finds best song from catalog)
         "bgm_mood": ["Bright", "Calm", "Happy", "Romantic", "Lazy"],
@@ -101,6 +102,11 @@ SCENE_PLAN_SCHEMA = {
                     "enum": ["short", "landscape"],
                     "default": "landscape",
                     "description": "short = 1080x1920 (9:16 portrait), landscape = 1920x1080 (16:9)"
+                },
+                "tts_provider": {
+                    "enum": ["auto", "murf", "edge"],
+                    "default": "auto",
+                    "description": "TTS provider strategy. auto = Murf with Edge fallback."
                 },
                 "bgm": {"type": "string", "description": "Direct BGM filename (legacy)"},
                 "bgm_mood": {
@@ -305,9 +311,9 @@ Legacy: "bgm": "filename.mp3" still works for direct file selection.
 
 ## Voice (Automatic)
 
-Voice is hardcoded — NOT an LLM decision:
-- Primary: Murf AI Miles (en-US, Hinglish native)
-- Fallback: Edge TTS Swara (hi-IN, if Murf fails)
+TTS defaults to "auto" — Murf AI Miles (en-US, Hinglish native) with
+Edge TTS Swara (hi-IN) fallback. Set metadata.tts_provider to "edge" to
+use Edge for every scene in a video, or "murf" to require Murf.
 
 Per-scene "tts_style" is the only LLM control:
 Promo (default), Conversational, Inspirational, Narration, Calm, Angry

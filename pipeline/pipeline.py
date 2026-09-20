@@ -171,6 +171,11 @@ def generate_video(scene_plan: dict, output_name: str = "final_video.mp4",
 
     video_format = metadata.get("format", "landscape")
     vid_w, vid_h = FORMAT_PRESETS.get(video_format, FORMAT_PRESETS["landscape"])
+    tts_provider = metadata.get("tts_provider", "auto").lower()
+    if tts_provider not in {"auto", "murf", "edge"}:
+        raise ValueError(
+            "metadata.tts_provider must be one of: auto, murf, edge"
+        )
 
     # Resolve pacing settings: format defaults + metadata overrides
     format_defaults = SHORTS_DEFAULTS if video_format == "short" else LANDSCAPE_DEFAULTS
@@ -186,7 +191,12 @@ def generate_video(scene_plan: dict, output_name: str = "final_video.mp4",
     print(f"Title: {metadata.get('title', 'Untitled')}")
     print(f"Target duration: {metadata.get('duration_target', 'N/A')}s")
     print(f"Language: {metadata.get('language', 'N/A')}")
-    print(f"TTS: Murf AI (Miles) -> Edge TTS (Swara) fallback")
+    tts_label = {
+        "auto": "Murf AI (Miles) -> Edge TTS (Swara) fallback",
+        "murf": "Murf AI (Miles) only",
+        "edge": "Edge TTS (Swara) only",
+    }[tts_provider]
+    print(f"TTS: {tts_label}")
     print(f"Format: {video_format} ({vid_w}x{vid_h})")
     print(f"Work Dir: {project_output}")
     print(f"Pacing: TTS rate={effective_settings['tts_rate']}, "
@@ -199,7 +209,7 @@ def generate_video(scene_plan: dict, output_name: str = "final_video.mp4",
     if not no_new_media:
         clear_cache()
 
-    # Step 1: Generate audio (Murf AI primary, Edge TTS fallback)
+    # Step 1: Generate audio with the selected provider strategy.
     # Convert rate string to int ("+20%" -> 20)
     tts_rate_str = effective_settings["tts_rate"]
     tts_rate_int = 0
@@ -214,7 +224,8 @@ def generate_video(scene_plan: dict, output_name: str = "final_video.mp4",
     audio_files = generate_scene_audio(
         scenes, audio_dir,
         tts_rate=tts_rate_int,
-        trim_silence=effective_settings["trim_silence"]
+        trim_silence=effective_settings["trim_silence"],
+        provider=tts_provider,
     )
 
     # Step 2: Fetch media
