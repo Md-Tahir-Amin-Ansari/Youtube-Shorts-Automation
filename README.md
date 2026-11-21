@@ -121,6 +121,8 @@ scene_plan.json
 
 ## Quick Start
 
+See [SETUP_AND_ENV_GUIDE.md](SETUP_AND_ENV_GUIDE.md) for full API key links, OAuth setup, and model retraining.
+
 ```bash
 # Clone
 git clone https://github.com/Md-Tahir-Amin-Ansari/Video-gen.git
@@ -131,7 +133,7 @@ pip install -r requirements.txt
 
 # Set up API keys
 cp .env.example .env
-# Edit .env with your keys
+# Edit .env with your keys (see SETUP_AND_ENV_GUIDE.md)
 
 # Run a video
 python run.py <project_name>

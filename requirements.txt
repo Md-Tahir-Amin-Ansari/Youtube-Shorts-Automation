@@ -1,0 +1,28 @@
+# VideoGen — Production Dependencies
+# Compatible with Python 3.11 - 3.13
+
+# Core Video, Audio, and Image Composition
+moviepy>=2.0.0
+Pillow>=11.0.0
+pilmoji>=2.0.0
+numpy>=2.0.0
+pydub>=0.25.1
+imageio>=2.37.0
+imageio-ffmpeg>=0.6.0
+
+# Machine Learning & Audio Feature Extraction
+scikit-learn>=1.8.0
+librosa>=0.11.0
+pandas>=2.3.0
+joblib>=1.4.0
+
+# AI APIs & TTS Narration
+openai>=2.0.0
+edge-tts>=7.0.0
+requests>=2.32.0
+python-dotenv>=1.2.0
+
+# YouTube Data API v3 & OAuth Automation
+google-api-python-client>=2.180.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.3.0

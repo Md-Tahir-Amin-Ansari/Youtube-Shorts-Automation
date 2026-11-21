@@ -9,6 +9,8 @@ OPENAI.MD
 # ML models (binary blobs)
 *.pkl
 *.pickle
+!audio_analyzer/mood_model.pkl
+!audio_analyzer/mood_binarizer.pkl
 
 # Media files (downloaded/generated)
 *.jpg
